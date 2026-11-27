@@ -61,7 +61,9 @@
     dessiner();
   });
 
-   /* E-mail de confirmation au client (EmailJS). Ne bloque jamais la commande. */
+  const form = $("#orderForm");
+
+  /* E-mail de confirmation au client (EmailJS). Ne bloque jamais la commande. */
   async function confirmationClient(d) {
     const e = BOUTIQUE.emailjs || {};
     if (!e.clePublique || !e.service || !e.modele || !d.email) return;
@@ -74,7 +76,7 @@
           template_params: { nom: d.nom || "", email: d.email, commande: d.commande || "", total: d.total || "" }
         })
       });
-    } catch (_) { }
+    } catch (_) { /* la commande est déjà envoyée : on n'affiche pas d'erreur */ }
   }
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -99,7 +101,8 @@
         })
       });
       const res = await rep.json().catch(() => ({}));
-            await confirmationClient(donnees);
+      if (!rep.ok || res.success === false) throw new Error(res.message || rep.status);
+      await confirmationClient(donnees);
       try { sessionStorage.setItem("commande", $("#fCommande").value + "\nTotal : " + $("#fTotal").value); } catch (_) {}
       C.ecrire([]);
       location.href = "merci.html";
