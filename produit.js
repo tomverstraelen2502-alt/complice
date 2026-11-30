@@ -64,7 +64,7 @@
           <div id="couleurs" class="buy">${choixCouleurs()}</div>
           <div class="autre-couleur">
             <p class="label">Une autre couleur ?</p>
-            <p>Choisissez « Autre couleur » pour commander ce modèle dans une autre teinte, selon nos pelotes en stock. <a href="${esc(BOUTIQUE.nuancier)}" target="_blank" rel="noopener">Voir le nuancier Pernilla ↗</a></p>
+            <p>Choisissez « Autre couleur » pour commander ce modèle dans une autre teinte, selon nos pelotes en stock. ${C.lainesDe(p).map((l) => `<a href="${esc(l.lien)}" target="_blank" rel="noopener">Voir le nuancier ${esc(l.nom)} ↗</a>`).join(" · ")}</p>
           </div>
           ${statut()}
           <div><button class="btn btn-olive" type="button" id="ajouter">Ajouter à ma commande</button></div>
