@@ -10,6 +10,14 @@ const C = (function () {
   const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const produit = (id) => PRODUITS.find((p) => p.id === id);
   const enVente = () => PRODUITS.filter((p) => !p.bientot);
+  /* La ou les laines d'une création (un ensemble reprend celles de ses pièces) */
+  function lainesDe(p) {
+    const L = BOUTIQUE.laines || {};
+    const ids = p.composants
+      ? p.composants.flatMap((c) => (typeof c === "string" ? [c] : c.choix)).map((id) => (produit(id) || {}).laine || "pernilla")
+      : [p.laine || "pernilla"];
+    return [...new Set(ids)].map((k) => L[k]).filter(Boolean);
+  }
   const prixTxt = (n) => (n == null ? "Prix sur demande" : euro(n));
 
   function toast(html) {
@@ -142,5 +150,5 @@ const C = (function () {
     </a>`;
   }
 
-  return { AUTRE, estAutre, $, esc, euro, prixTxt, parties, optPar, premiereOpt, calme, produit, enVente, toast, dispo, lire, ecrire, ajouter, libelle, carrousel, vignette, majCompteur };
+  return { lainesDe, AUTRE, estAutre, $, esc, euro, prixTxt, parties, optPar, premiereOpt, calme, produit, enVente, toast, dispo, lire, ecrire, ajouter, libelle, carrousel, vignette, majCompteur };
 })();
