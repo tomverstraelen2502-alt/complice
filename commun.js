@@ -51,7 +51,7 @@ const C = (function () {
       const pret = parties(p).every((pt) => { const o = optPar(pt, choix && choix[pt.cle]); return o && o.stock > 0; });
       return pret ? { cls: "in", txt: "Prêt à partir" } : { cls: "made", txt: `Sur commande · ${BOUTIQUE.delai}` };
     }
-    if (estAutre(choix)) return { cls: "made", txt: `Autre couleur, sur commande · ${BOUTIQUE.delai}` };
+    if (estAutre(choix)) return { cls: "made", txt: `Fait sur commande · ${BOUTIQUE.delai}` };
     const c = p.couleurs.find((x) => x.nom === choix) || p.couleurs[0];
     return c.stock > 0
       ? { cls: "in", txt: c.stock === 1 ? "Une pièce prête à partir" : `${c.stock} pièces prêtes à partir` }
@@ -94,8 +94,16 @@ const C = (function () {
   }
   function libelleBase(x) {
     const p = produit(x.id);
-    if (p.composants) return `${p.nom} (${parties(p).map((pt) => { const o = optPar(pt, x.choix[pt.cle]); return `${court(pt.nom).toLowerCase()} ${o ? o.label : "?"}`; }).join(", ")})`;
-    return `${p.nom} (${estAutre(x.choix) ? "autre couleur : " + x.choix.slice(AUTRE.length) : x.choix})`;
+    if (p.composants) {
+      const morceaux = p.composants.map((c) => {
+        const cle = typeof c === "string" ? c : c.cle;
+        const nom = typeof c === "string" ? court(produit(c).nom) : court((produit(x.choix[cle + "_modele"]) || {}).nom || c.nom);
+        const v = x.choix[cle] || "";
+        return `${nom.toLowerCase()} : ${estAutre(v) ? v.slice(AUTRE.length) : v}`;
+      });
+      return `${p.nom} (${morceaux.join(", ")})`;
+    }
+    return `${p.nom} (${estAutre(x.choix) ? "couleur : " + x.choix.slice(AUTRE.length) : x.choix})`;
   }
 
   /* ---------- Pied de page ---------- */
