@@ -17,7 +17,14 @@ const BOUTIQUE = {
   email: "compliceshopinfo@gmail.com",
   ville: "Liège",
   delai: "2 semaines max",
-  nuancier: "https://en.filcolana.dk/yarns/pernilla/farver.html",   // palette de couleurs de la laine      // délai pour une pièce sur commande
+  nuancier: "https://en.filcolana.dk/yarns/pernilla/farver.html",   // nuancier par défaut (Pernilla)
+
+  /* Les deux laines Filcolana. Chaque création indique la sienne avec  laine: "peruvian"
+     (sans indication, c'est Pernilla). */
+  laines: {
+    pernilla: { nom: "Pernilla", lien: "https://en.filcolana.dk/yarns/pernilla/farver.html" },
+    peruvian: { nom: "Peruvian", lien: "https://filcolana.dk/yarns/peruvian/farver.html" }
+  },
 
   /* Clé Web3Forms : les commandes arrivent par e-mail (voir LISEZMOI.md).
      Collez entre les guillemets la clé reçue par e-mail sur web3forms.com */
@@ -89,6 +96,7 @@ const PRODUITS = [
 
   {
     id: "bonnet-brun",
+    laine: "peruvian",        // laine plus épaisse
     nom: "Le bonnet Grain",          // ⚠ nom provisoire, à valider
     prix: 30,
     accroche: "Un petit bonnet à la maille texturée, tout en grains de crochet.",
@@ -106,6 +114,7 @@ const PRODUITS = [
   },
   {
     id: "bonnet-anis",
+    laine: "peruvian",        // laine plus épaisse
     nom: "Le bonnet Marin",          // ⚠ nom provisoire, à valider
     prix: 30,
     accroche: "Un bonnet aux côtes bien droites, avec un gros rebord.",
@@ -170,6 +179,7 @@ const PRODUITS = [
   },
   {
     id: "col-roule",
+    laine: "peruvian",        // laine plus épaisse
     nom: "Le col roulé",
     prix: 30,
     accroche: "Un tour de cou montant, à porter roulé ou déplié sur les épaules.",
