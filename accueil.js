@@ -21,10 +21,13 @@
   $("#nbCrea").textContent = `${n} disponible${n > 1 ? "s" : ""}`;
 
   /* Pelotes : les couleurs déjà crochetées */
-  const vues = [...new Map(enVente().filter((p) => p.couleurs).flatMap((p) => p.couleurs).map((c) => [c.hex.toLowerCase(), c])).values()];
-  $("#pelotes").innerHTML = vues.slice(0, 11).map((c) => `<div class="pelote"><i style="background-color:${esc(c.hex)}"></i>${esc(c.nom)}</div>`).join("")
-    + `<a class="pelote plus" href="${esc(BOUTIQUE.nuancier)}" target="_blank" rel="noopener"><i>+</i>Et bien d'autres</a>`;
-  document.querySelectorAll(".nuancier-link").forEach((a) => (a.href = BOUTIQUE.nuancier));
+  /* Pelotes : quelques vraies teintes de chaque laine (nuanciers Filcolana) */
+  $("#pelotes").innerHTML = Object.values(BOUTIQUE.laines || {}).map((l) => `
+    <div class="laine-groupe">
+      <p class="laine-nom">${esc(l.nom)}</p>
+      <div class="pelotes-ligne">${(l.exemples || []).map((c) => `<div class="pelote"><i style="background-color:${esc(c.hex)}"></i><span>${esc(c.num)}</span>${esc(c.nom)}</div>`).join("")}
+        <a class="pelote plus" href="${esc(l.lien)}" target="_blank" rel="noopener"><i>+</i>Tout le nuancier</a></div>
+    </div>`).join("");
 
   /* ---------- Commande ---------- */
   let lignes = C.lire();
