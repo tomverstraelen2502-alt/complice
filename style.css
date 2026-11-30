@@ -291,3 +291,4 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: 5px; text-d
 .autre-champ input { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; width: 100%; max-width: 340px; font-size: 16px; }
 .autre-champ input:focus { outline: none; border-color: var(--olive); }
 .autre-champ input.manque { border-color: var(--rouge); }
+.nuanciers { display: flex; flex-wrap: wrap; gap: 10px; }
