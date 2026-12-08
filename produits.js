@@ -179,24 +179,35 @@ const PRODUITS = [
     ]
   },
   {
-    id: "mitaines",
-    nom: "Les mitaines",
+    id: "mitaines-duo",
+    nom: "Les mitaines Duo",
     prix: 25,
-    accroche: "Des mitaines longues qui laissent les doigts libres.",
-    description: "Crochetées à la main, elles montent haut sur le poignet et se glissent sous une manche. Pratiques pour tenir un café, écrire ou prendre une photo sans avoir froid.",
-    details: ["Vendues par paire", "Taille unique"],
-    couleurs: [
-      { nom: "Rayées brun & taupe", hex: "#5A4640", stock: 1 },
-      { nom: "Taupe", hex: "#9A8780", stock: 1 }
-    ],
+    accroche: "Des mitaines longues et rayées, en deux couleurs, qui laissent les doigts libres.",
+    description: "Crochetées à la main, elles montent haut sur le poignet et se glissent sous une manche. Les rayures alternent deux couleurs : vous choisissez les deux dans le nuancier.",
+    details: ["2 couleurs au choix", "Vendues par paire", "Taille unique"],
+    // les couleurs à indiquer sur la page de la création (une case par couleur)
+    teintes: [ { label: "Couleur 1" }, { label: "Couleur 2" } ],
+    couleurs: [ { nom: "Rayées brun & taupe", hex: "#5A4640", stock: 0 } ],
     photos: [
-      { src: "img/mitaines-1.jpg", alt: "Mitaines rayées brun et taupe portées les mains jointes" },
-      { src: "img/mitaines-2.jpg", alt: "Mitaines rayées tenant un col bordeaux" },
-      { src: "img/mitaines-3.jpg", alt: "Mitaines rayées remontées sur le visage" },
-      { src: "img/mitaines-4.jpg", alt: "Mitaines rayées en buvant un matcha" },
-      { src: "img/mitaines-taupe-1.jpg", alt: "Mitaine taupe autour d'un verre de café" },
-      { src: "img/mitaines-taupe-2.jpg", alt: "Mitaine taupe vue du dessus, avec un café" },
-      { src: "img/mitaines-taupe-3.jpg", alt: "Une mitaine taupe et une mitaine rayée autour de deux boissons" }
+      { src: "img/mitaines-1.jpg", alt: "Mitaines Duo rayées brun et taupe portées les mains jointes" },
+      { src: "img/mitaines-2.jpg", alt: "Mitaines Duo tenant un col bordeaux" },
+      { src: "img/mitaines-3.jpg", alt: "Mitaines Duo remontées sur le visage" },
+      { src: "img/mitaines-4.jpg", alt: "Mitaines Duo en buvant un matcha" }
+    ]
+  },
+  {
+    id: "mitaines-mono",
+    nom: "Les mitaines Mono",
+    prix: 25,
+    accroche: "Des mitaines longues et unies, avec un petit bord d'une autre couleur.",
+    description: "Crochetées à la main, elles montent haut sur le poignet et se glissent sous une manche. Vous choisissez deux couleurs dans le nuancier : celle des mitaines et celle du petit bord.",
+    details: ["2 couleurs au choix", "Vendues par paire", "Taille unique"],
+    teintes: [ { label: "Couleur des mitaines" }, { label: "Couleur du petit bord", note: "petit bord" } ],
+    couleurs: [ { nom: "Taupe, bord brun", hex: "#9A8780", stock: 0 } ],
+    photos: [
+      { src: "img/mitaines-taupe-1.jpg", alt: "Mitaine Mono taupe autour d'un verre de café" },
+      { src: "img/mitaines-taupe-2.jpg", alt: "Mitaine Mono taupe à petit bord brun, avec un café" },
+      { src: "img/mitaines-taupe-3.jpg", alt: "Une mitaine Mono et une mitaine Duo autour de deux boissons" }
     ]
   },
   {
@@ -224,10 +235,10 @@ const PRODUITS = [
     composants: [
       { cle: "bonnet", nom: "Le bonnet", choix: ["bonnet-anis", "bonnet-brun"] },
       "petite-echarpe",
-      "mitaines"
+      { cle: "mitaines", nom: "Les mitaines", choix: ["mitaines-duo", "mitaines-mono"] }
     ],
     accroche: "Un bonnet, la petite écharpe et les mitaines, à composer vous-même.",
-    description: "Le trio complet pour l'hiver : choisissez votre bonnet, puis la petite écharpe et une paire de mitaines. Trois pièces crochetées à la main qui se portent ensemble ou séparément.",
+    description: "Le trio complet pour l'hiver : choisissez votre bonnet, puis la petite écharpe et vos mitaines, Duo ou Mono. Trois pièces crochetées à la main qui se portent ensemble ou séparément.",
     details: ["Bonnet + petite écharpe + mitaines", "Taille unique"],
     photos: [
       { src: "img/bonnet-brun-5.jpg", alt: "Bonnet, petite écharpe rayée et mitaine portés ensemble" },
