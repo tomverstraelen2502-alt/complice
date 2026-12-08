@@ -25,30 +25,38 @@
      et le modèle à choisir quand il y en a plusieurs (le bonnet du trio). */
   const parts = C.parties(p);
   const exemple = (laine) => (laine === "peruvian" ? "386 Olive Noir" : "218 Chinese Red");
+  const exemple2 = (laine) => (laine === "peruvian" ? "975 Dark Chocolate" : "101 Natural White");
   const slots = p.composants
     ? p.composants.map((c) => typeof c === "string"
         ? { cle: c, nom: produit(c).nom, laine: produit(c).laine }
         : { cle: c.cle, nom: c.nom, modeles: c.choix.map(produit), laine: produit(c.choix[0]).laine })
     : [{ cle: "", nom: "Couleur", laine: p.laine }];
-  const txt = {};                                  // clé -> couleur saisie
+  const txt = {};                                  // clé -> couleurs saisies (une par case)
+  // les cases de couleur d'une pièce : une seule, ou plusieurs si la création a des « teintes » (ex. mitaines Duo / Mono)
+  const pieceDe = (s) => (s.modeles ? produit(modele[s.cle]) : p.composants ? produit(s.cle) : p);
+  const teintesDe = (s) => pieceDe(s).teintes || [{ label: "Couleur souhaitée" }];
+  const texteDe = (s) => teintesDe(s).map((t, i) => {
+    const v = ((txt[s.cle] || [])[i] || "").trim();
+    return i === 0 ? v : `${v}${t.note ? ` (${t.note})` : ""}`;
+  }).join(" + ");
   const modele = {};                               // clé -> id du modèle choisi
   slots.forEach((s) => { if (s.modeles) modele[s.cle] = s.modeles[0].id; });
   let choix;
   function majChoix() {
-    const v = (cle) => C.AUTRE + (txt[cle] || "").trim();
-    if (!p.composants) { choix = v(""); return; }
+    if (!p.composants) { choix = C.AUTRE + texteDe(slots[0]); return; }
     choix = {};
-    slots.forEach((s) => { choix[s.cle] = v(s.cle); if (s.modeles) choix[s.cle + "_modele"] = modele[s.cle]; });
+    slots.forEach((s) => { choix[s.cle] = C.AUTRE + texteDe(s); if (s.modeles) choix[s.cle + "_modele"] = modele[s.cle]; });
   }
   majChoix();
   const choixCouleurs = () => slots.map((s) => `
     <div class="slot">
       ${p.composants ? `<p class="label">${esc(s.nom)}</p>` : ""}
       ${s.modeles ? `<div class="swatches">${s.modeles.map((q) => `<button type="button" class="swatch" data-modele="${esc(q.id)}" data-cle="${esc(s.cle)}" aria-pressed="${modele[s.cle] === q.id}">${esc(q.nom)}</button>`).join("")}</div>` : ""}
+      ${teintesDe(s).map((t, i) => `
       <div class="autre-champ">
-        <label for="c-${esc(s.cle) || "p"}">Couleur souhaitée <span class="opt">(nom ou numéro du nuancier)</span></label>
-        <input id="c-${esc(s.cle) || "p"}" data-cle="${esc(s.cle)}" maxlength="60" placeholder="ex. ${exemple(s.laine)}">
-      </div>
+        <label for="c-${esc(s.cle) || "p"}-${i}">${esc(t.label)} <span class="opt">(nom ou numéro du nuancier)</span></label>
+        <input id="c-${esc(s.cle) || "p"}-${i}" data-cle="${esc(s.cle)}" data-i="${i}" maxlength="60" placeholder="ex. ${i ? exemple2(s.laine) : exemple(s.laine)}" value="${esc((txt[s.cle] || [])[i] || "")}">
+      </div>`).join("")}
     </div>`).join("");
   const statut = () => { const d = C.dispo(p, choix); return `<p class="status ${d.cls}" id="statut">${esc(d.txt)}</p>`; };
 
@@ -91,13 +99,14 @@
     const b = e.target.closest("[data-modele]");
     if (!b) return;
     modele[b.dataset.cle] = b.dataset.modele;
-    b.parentElement.querySelectorAll(".swatch").forEach((s) => s.setAttribute("aria-pressed", String(s === b)));
+    delete txt[b.dataset.cle];                     // autre modèle : autres cases de couleur
+    $("#couleurs").innerHTML = choixCouleurs();
     majChoix();
   });
   $("#couleurs").addEventListener("input", (e) => {
     const cle = e.target.dataset.cle;
     if (cle === undefined) return;
-    txt[cle] = e.target.value;
+    (txt[cle] = txt[cle] || [])[Number(e.target.dataset.i) || 0] = e.target.value;
     e.target.classList.remove("manque");
     majChoix();
   });
