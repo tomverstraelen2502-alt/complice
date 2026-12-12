@@ -19,6 +19,10 @@ const C = (function () {
     return [...new Set(ids)].map((k) => L[k]).filter(Boolean);
   }
   const prixTxt = (n) => (n == null ? "Prix sur demande" : euro(n));
+  /* Prix d'une création, ou « Montant libre » pour la carte cadeau */
+  const prixAff = (p) => (p.cadeau ? "Montant libre" : prixTxt(p.prix));
+  /* Prix d'une ligne de commande (la carte cadeau a son propre montant) */
+  const prixLigne = (x) => { const p = produit(x.id); return p.cadeau ? Number(x.choix && x.choix.montant) || 0 : p.prix; };
 
   function toast(html) {
     const t = $("#toast");
@@ -47,6 +51,7 @@ const C = (function () {
 
   /* Disponibilité d'une couleur, ou d'un ensemble (prêt si toutes ses pièces le sont) */
   function dispo(p, choix) {
+    if (p.cadeau) return { cls: "gift", txt: "Carte cadeau" };
     if (p.composants) {
       const pret = parties(p).every((pt) => { const o = optPar(pt, choix && choix[pt.cle]); return o && o.stock > 0; });
       return pret ? { cls: "in", txt: "Prêt à partir" } : { cls: "made", txt: `Sur commande · ${BOUTIQUE.delai}` };
@@ -60,6 +65,7 @@ const C = (function () {
   /* Résumé pour une vignette : prêt si au moins une couleur est en stock */
   function dispoResume(p) {
     if (p.bientot) return { cls: "soon", txt: "Bientôt" };
+    if (p.cadeau) return dispo(p);
     if (p.composants) return dispo(p, Object.fromEntries(parties(p).map((pt) => [pt.cle, premiereOpt(pt)])));
     return p.couleurs.some((c) => c.stock > 0) ? { cls: "in", txt: "Prêt à partir" } : { cls: "made", txt: "Sur commande" };
   }
@@ -70,7 +76,7 @@ const C = (function () {
     let l = [];
     try { l = JSON.parse(localStorage.getItem(CLE) || "[]"); } catch (_) { l = []; }
     // on retire ce qui n'existe plus dans produits.js
-    return l.filter((x) => { const p = produit(x.id); return p && !p.bientot && x.qte > 0 && (!p.composants || (x.choix && parties(p).every((pt) => optPar(pt, x.choix[pt.cle])))); });
+    return l.filter((x) => { const p = produit(x.id); return p && !p.bientot && x.qte > 0 && (!p.cadeau || (x.choix && Number(x.choix.montant) > 0)) && (!p.composants || (x.choix && parties(p).every((pt) => optPar(pt, x.choix[pt.cle])))); });
   }
   function ecrire(l) { try { localStorage.setItem(CLE, JSON.stringify(l)); } catch (_) {} majCompteur(l); }
   const memeLigne = (a, b) => a.id === b.id && JSON.stringify(a.choix) === JSON.stringify(b.choix) && (a.souhait || "") === (b.souhait || "");
@@ -94,6 +100,11 @@ const C = (function () {
   }
   function libelleBase(x) {
     const p = produit(x.id);
+    if (p.cadeau) {
+      const c = x.choix || {};
+      const plus = [c.pour && "pour " + c.pour, c.de && "de la part de " + c.de, c.format, c.message && `mot : « ${c.message} »`].filter(Boolean);
+      return `Carte cadeau de ${euro(c.montant)}${plus.length ? ` (${plus.join(", ")})` : ""}`;
+    }
     if (p.composants) {
       const morceaux = p.composants.map((c) => {
         const cle = typeof c === "string" ? c : c.cle;
@@ -154,9 +165,9 @@ const C = (function () {
     }
     return `<a class="card" href="produit.html#${encodeURIComponent(p.id)}">
       <div class="card-img"><img src="${esc(p.photos[0].src)}" alt="${esc(p.photos[0].alt)}" loading="lazy" decoding="async"></div>
-      <div class="card-line"><h3>${esc(p.nom)}</h3><span class="card-price${p.prix == null ? " ask" : ""}">${prixTxt(p.prix)}</span></div>
+      <div class="card-line"><h3>${esc(p.nom)}</h3><span class="card-price${p.prix == null ? " ask" : ""}">${prixAff(p)}</span></div>
     </a>`;
   }
 
-  return { lainesDe, AUTRE, estAutre, $, esc, euro, prixTxt, parties, optPar, premiereOpt, calme, produit, enVente, toast, dispo, lire, ecrire, ajouter, libelle, carrousel, vignette, majCompteur };
+  return { prixAff, prixLigne, lainesDe, AUTRE, estAutre, $, esc, euro, prixTxt, parties, optPar, premiereOpt, calme, produit, enVente, toast, dispo, lire, ecrire, ajouter, libelle, carrousel, vignette, majCompteur };
 })();

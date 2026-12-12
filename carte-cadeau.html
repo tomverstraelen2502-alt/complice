@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Préparer une carte cadeau · Complice</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#938A2D">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* =====================================================================
+       Page interne (pas dans le menu) : on remplit, puis
+       « Imprimer / PDF » → 2 pages au format A6 (recto, verso).
+       Astuce : on peut pré-remplir avec l'adresse
+       carte-cadeau.html?pour=Lou&de=Sam&montant=50&message=…
+       ===================================================================== */
+    .atelier { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 40px; padding-block: 48px 72px; align-items: start; }
+    @media (max-width: 860px) { .atelier { grid-template-columns: 1fr; } }
+    .atelier form { display: grid; gap: 14px; }
+    .atelier h1 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 6px; }
+    .atelier .aide { color: var(--muted); font-size: 15px; }
+    .row { display: flex; gap: 8px; }
+    .row input { flex: 1; }
+    .petit { padding: 8px 14px; font-size: 14px; }
+    .apercu { display: grid; gap: 22px; }
+
+    /* ---------- La carte : 148 × 105 mm (A6 paysage) ---------- */
+    .feuille { container-type: inline-size; width: 100%; max-width: 640px; }
+    .carte { aspect-ratio: 148 / 105; border-radius: 1.6cqw; overflow: hidden; position: relative; box-shadow: 0 10px 30px rgba(37,36,26,.14);
+             font-family: var(--font); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .carte .mk { display: block; background: currentColor; -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; aspect-ratio: 571 / 363; }
+    .carte .wm { display: block; background: currentColor; -webkit-mask: url(img/logo-wordmark.png) center / contain no-repeat; mask: url(img/logo-wordmark.png) center / contain no-repeat; aspect-ratio: 609 / 152; }
+    .k { font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 2.1cqw; }
+
+    /* Recto : olive, le « Co » en grand */
+    .recto { background: var(--olive); color: var(--cream); display: grid; grid-template-rows: auto 1fr auto; padding: 6.5cqw 7cqw; }
+    .recto .haut { display: flex; justify-content: space-between; align-items: baseline; }
+    .recto .mk { width: 46cqw; place-self: center; }
+    .recto .bas { display: flex; justify-content: space-between; align-items: end; }
+    .recto .wm { width: 24cqw; }
+    .recto .lieu { font-size: 2.1cqw; opacity: .85; }
+
+    /* Verso : papier, les infos */
+    .verso { background: var(--paper); color: var(--ink); padding: 6.5cqw 7cqw; display: grid; grid-template-rows: auto 1fr auto; gap: 3cqw; }
+    .verso .haut { display: flex; justify-content: space-between; align-items: center; color: var(--olive-dk); }
+    .verso .haut .mk { width: 9cqw; color: var(--olive); }
+    .verso .milieu { display: grid; grid-template-columns: 1fr auto; gap: 2.2cqw 5cqw; align-content: center; }
+    .lbl { font-size: 1.9cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .nom { font-size: 5.6cqw; font-weight: 800; font-stretch: 112%; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .montant { align-self: end; text-align: right; color: var(--olive-dk); }
+    .montant b { display: block; font-size: 11cqw; font-weight: 800; font-stretch: 118%; line-height: .95; font-variant-numeric: tabular-nums; }
+    /* Le petit mot : en grand, dans la police Complice ; la taille s'adapte à sa longueur */
+    .mot { grid-column: 1 / -1; margin: 0; font-size: 4.2cqw; font-weight: 600; font-stretch: 106%; line-height: 1.22; letter-spacing: -.005em; color: var(--ink); overflow-wrap: anywhere; }
+    .mot.moyen { font-size: 3.4cqw; }
+    .mot.long { font-size: 2.8cqw; }
+    .mot q { quotes: "« " " »"; }
+    .mot q::before, .mot q::after { color: var(--olive); font-weight: 800; }
+    .mot:empty { display: none; }
+    .de { grid-column: 1 / -1; font-size: 2.4cqw; font-weight: 600; color: var(--olive-dk); }
+    .de:empty { display: none; }
+    .verso .pied { display: flex; justify-content: space-between; gap: 2cqw; border-top: .25cqw solid var(--line); padding-top: 2.2cqw; font-size: 1.9cqw; color: var(--muted); }
+    .verso .pied span { white-space: nowrap; }
+    .verso .pied strong { color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+
+    @media print {
+      @page { size: 148mm 105mm; margin: 0; }
+      html, body { background: #fff; }
+      .top, .foot, .atelier > form, .apercu > p { display: none !important; }
+      .atelier, .apercu { display: block; padding: 0; gap: 0; }
+      .wrap { padding: 0; max-width: none; }
+      .feuille { width: 148mm; max-width: none; height: 105mm; break-after: page; }
+      .feuille:last-child { break-after: auto; }
+      .carte { border-radius: 0; box-shadow: none; height: 105mm; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a href="index.html" class="brand" aria-label="Complice, accueil"><span class="wordmark" aria-hidden="true"></span></a>
+  </div>
+</header>
+
+<main class="wrap atelier">
+  <form id="f" autocomplete="off">
+    <div>
+      <p class="kicker kicker-olive">Atelier</p>
+      <h1>Préparer une carte cadeau</h1>
+      <p class="aide">Remplissez, vérifiez l'aperçu, puis « Créer le PDF » et choisissez « Enregistrer en PDF » comme destination. Le PDF (2 pages : recto, verso) est à envoyer par e-mail.</p>
+    </div>
+    <div class="field"><label for="pour">Pour</label><input id="pour" maxlength="40" placeholder="Prénom de la personne"></div>
+    <div class="field"><label for="de">De la part de</label><input id="de" maxlength="60" placeholder="Prénom(s)"></div>
+    <div class="field"><label for="montant">Montant (€)</label><input id="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="50"></div>
+    <div class="field"><label for="message">Petit mot <span class="opt">facultatif</span></label><textarea id="message" rows="3" maxlength="180"></textarea></div>
+    <div class="field"><label for="code">Code</label>
+      <div class="row"><input id="code" maxlength="20"><button type="button" class="btn btn-line petit" id="nouveau">Nouveau</button></div>
+    </div>
+    <div class="field"><label for="validite">Valable jusqu'au</label><input id="validite" type="date"></div>
+    <p class="aide">Notez chaque code donné (avec le montant) pour le retrouver quand la personne commande.</p>
+    <button type="button" class="btn btn-olive" id="imprimer">Créer le PDF</button>
+  </form>
+
+  <div class="apercu">
+    <p class="label">Recto</p>
+    <div class="feuille">
+      <div class="carte recto">
+        <div class="haut"><span class="k">Carte cadeau</span><span class="k">complice.be</span></div>
+        <span class="mk" aria-hidden="true"></span>
+        <div class="bas"><span class="wm" aria-label="Complice"></span><span class="lieu">Crocheté à la main à Liège</span></div>
+      </div>
+    </div>
+    <p class="label">Verso</p>
+    <div class="feuille">
+      <div class="carte verso">
+        <div class="haut"><span class="mk" aria-hidden="true"></span><span class="k">Carte cadeau</span></div>
+        <div class="milieu">
+          <div class="pour"><div class="lbl">Pour</div><div class="nom" id="vPour">—</div></div>
+          <div class="montant"><div class="lbl">Valeur</div><b id="vMontant">— €</b></div>
+          <p class="mot" id="vMot"></p>
+          <div class="de" id="vDe"></div>
+        </div>
+        <div class="pied">
+          <span>Code <strong id="vCode"></strong></span>
+          <span>Valable jusqu'au <strong id="vVal"></strong></span>
+          <span>À utiliser sur <strong>complice-ten.vercel.app</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  const champs = ["pour", "de", "montant", "message", "code"];
+
+  // un code facile à lire (sans 0/O ni 1/I)
+  const nouveauCode = () => {
+    const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const d = new Date();
+    let s = ""; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)];
+    return `CO-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}-${s}`;
+  };
+  // validité par défaut : un an
+  const dansUnAn = () => { const d = new Date(); d.setFullYear(d.getFullYear() + 1); return d.toISOString().slice(0, 10); };
+
+  champs.forEach((c) => { if (q.get(c)) $("#" + c).value = q.get(c); });
+  if (!$("#code").value) $("#code").value = nouveauCode();
+  $("#validite").value = q.get("validite") || dansUnAn();
+
+  function maj() {
+    $("#vPour").textContent = $("#pour").value.trim() || "—";
+    const de = $("#de").value.trim();
+    const m = Number($("#montant").value);
+    $("#vMontant").textContent = m > 0 ? m.toLocaleString("fr-BE") + " €" : "— €";
+    const mot = $("#message").value.trim();
+    const vMot = $("#vMot");
+    vMot.textContent = "";
+    if (mot) { const qq = document.createElement("q"); qq.textContent = mot; vMot.append(qq); }
+    vMot.classList.toggle("moyen", mot.length > 60 && mot.length <= 120);
+    vMot.classList.toggle("long", mot.length > 120);
+    $("#vDe").textContent = de ? (mot ? "— " + de : "De la part de " + de) : "";
+    $("#vCode").textContent = $("#code").value.trim().toUpperCase();
+    const v = $("#validite").value;
+    $("#vVal").textContent = v ? new Date(v + "T12:00").toLocaleDateString("fr-BE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+  }
+  $("#f").addEventListener("input", maj);
+  $("#nouveau").addEventListener("click", () => { $("#code").value = nouveauCode(); maj(); });
+  $("#imprimer").addEventListener("click", () => {
+    const p = $("#pour").value.trim().replace(/[^\p{L}\p{N}-]+/gu, "-");
+    document.title = `Carte cadeau Complice${p ? " - " + p : ""}`;   // nom du PDF
+    window.print();
+  });
+  maj();
+})();
+</script>
+</body>
+</html>

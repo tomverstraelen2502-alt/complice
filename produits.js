@@ -246,6 +246,21 @@ const PRODUITS = [
       { src: "img/echarpe-14.jpg", alt: "Petite écharpe et mitaines rayées" },
       { src: "img/bonnet-brun-3.jpg", alt: "Bonnet et mitaines rayées, en buvant un matcha" }
     ]
+  },
+  {
+    id: "carte-cadeau",
+    cadeau: true,             // montant libre, choisi par le client
+    nom: "La carte cadeau",
+    prix: null,
+    montants: [25, 30, 50, 70],   // montants proposés en un clic (le client peut en taper un autre)
+    accroche: "Pour offrir une création Complice, et laisser l'autre choisir.",
+    description: "Vous choisissez le montant, la personne choisit sa création et sa couleur. La carte est envoyée en PDF par e-mail, avec un code à indiquer au moment de commander.",
+    details: ["Montant libre", "Envoyée en PDF par e-mail", "Valable 1 an"],
+    photos: [
+      { src: "img/carte-cadeau-1.jpg", alt: "La carte cadeau Complice, recto olive et verso" },
+      { src: "img/carte-cadeau-2.jpg", alt: "Recto de la carte cadeau, avec le logo Co" },
+      { src: "img/carte-cadeau-3.jpg", alt: "Verso de la carte cadeau : pour, de la part de, montant et code" }
+    ]
   }
 ];
 

@@ -7,7 +7,7 @@
 
 
   /* Défilé de photos (liste doublée pour tourner sans coupure) */
-  const recentes = [...enVente()].reverse().flatMap((p) => p.photos);   // dernières créations d'abord
+  const recentes = enVente().filter((p) => !p.cadeau).reverse().flatMap((p) => p.photos);   // dernières créations d'abord
   const extra = (typeof DEFILE !== "undefined" ? DEFILE : []).map((src) => ({ src, alt: "" }));
   const photos = [...new Map([...extra, ...recentes].map((ph) => [ph.src, ph])).values()];
   $("#strip").style.animationDuration = Math.max(70, photos.length * 4) + "s";
@@ -17,7 +17,7 @@
   /* Vignettes des créations : en vente d'abord, puis « bientôt » */
   const liste = [...enVente(), ...PRODUITS.filter((p) => p.bientot)];
   $("#cards").innerHTML = liste.map(C.vignette).join("");
-  const n = enVente().length;
+  const n = enVente().filter((p) => !p.cadeau).length;
   $("#nbCrea").textContent = `${n} disponible${n > 1 ? "s" : ""}`;
 
   /* Pelotes : les couleurs déjà crochetées */
@@ -38,7 +38,7 @@
       const p = produit(x.id);
       const d = C.dispo(p, x.choix);
       return `<div class="line">
-        <div class="line-name"><a href="produit.html#${encodeURIComponent(p.id)}">${esc(C.libelle(x))}</a><small>${C.prixTxt(p.prix)} · ${d.cls === "in" ? "prêt à partir" : "sur commande"}</small></div>
+        <div class="line-name"><a href="produit.html#${encodeURIComponent(p.id)}">${esc(C.libelle(x))}</a><small>${C.prixTxt(C.prixLigne(x))} · ${d.cls === "gift" ? "à offrir" : d.cls === "in" ? "prêt à partir" : "sur commande"}</small></div>
         <div class="stepper"><button type="button" data-i="${i}" data-d="-1" aria-label="Retirer une pièce">−</button><output>${x.qte}</output><button type="button" data-i="${i}" data-d="1" aria-label="Ajouter une pièce">+</button></div>
       </div>`;
     }).join("");
@@ -46,12 +46,17 @@
   }
   function total() {
     const n = lignes.reduce((s, x) => s + x.qte, 0);
-    const sous = lignes.reduce((s, x) => s + x.qte * (produit(x.id).prix || 0), 0);
-    const surDemande = lignes.some((x) => produit(x.id).prix == null);
+    const sous = lignes.reduce((s, x) => s + x.qte * (C.prixLigne(x) || 0), 0);
+    const surDemande = lignes.some((x) => C.prixLigne(x) == null);
     $("#total").textContent = euro(sous);
     if (surDemande && !sous) $("#total").textContent = "Sur demande";
     $("#sumNote").textContent = !n ? "" : (surDemande ? "Certaines pièces sont à prix sur demande : nous vous confirmons le total quand on vous contacte. " : "") + "Couleurs, remise et paiement : on s'arrange ensemble par message ou par e-mail.";
-    $("#fCommande").value = lignes.map((x) => `${x.qte} × ${C.libelle(x)} — ${produit(x.id).prix == null ? "prix sur demande" : euro(x.qte * produit(x.id).prix)}${C.dispo(produit(x.id), x.choix).cls === "in" ? "" : " — sur commande"}`).join("\n");
+    $("#fCommande").value = lignes.map((x) => `${x.qte} × ${C.libelle(x)} — ${C.prixLigne(x) == null ? "prix sur demande" : euro(x.qte * C.prixLigne(x))}${C.dispo(produit(x.id), x.choix).cls === "made" ? " — sur commande" : ""}`).join("\n");
+    // pour vous seulement : un lien qui prépare chaque carte cadeau déjà remplie
+    $("#fCartes").value = lignes.filter((x) => produit(x.id).cadeau).map((x) => {
+      const c = x.choix, q = new URLSearchParams({ pour: c.pour || "", de: c.de || "", montant: c.montant, message: c.message || "" });
+      return `${location.origin}/carte-cadeau.html?${q}  (${c.format}${x.qte > 1 ? `, × ${x.qte}` : ""})`;
+    }).join("\n");
     $("#fTotal").value = euro(sous);
   }
   $("#lines").addEventListener("click", (e) => {
@@ -92,6 +97,8 @@
       const donnees = Object.fromEntries(new FormData(form));
       if (donnees.botcheck) return;                         // robot détecté
       delete donnees.botcheck;
+      if (!donnees.cartes_cadeaux) delete donnees.cartes_cadeaux;
+      if (!donnees.code_carte_cadeau) delete donnees.code_carte_cadeau;
       const rep = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },

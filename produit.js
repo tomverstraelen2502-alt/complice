@@ -19,6 +19,62 @@
   }
 
   document.title = `${p.nom} · Complice`;
+  const autres = () => { $("#autres").innerHTML = [...C.enVente().filter((x) => x.id !== p.id), ...PRODUITS.filter((x) => x.bientot)].map(C.vignette).join(""); };
+  const carrouselHtml = () => `
+      <div class="carousel" data-car>
+        <div class="track" tabindex="0" aria-label="Photos : ${esc(p.nom)}">
+          ${p.photos.map((ph, i) => `<figure class="slide"><img src="${esc(ph.src)}" alt="${esc(ph.alt)}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async"></figure>`).join("")}
+        </div>
+        <div class="wrap car-ui">
+          <div class="dots">${p.photos.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}" ${i === 0 ? 'aria-current="true"' : ""}></button>`).join("")}</div>
+          <div class="arrows"><button type="button" data-dir="-1" aria-label="Photo précédente">←</button><button type="button" data-dir="1" aria-label="Photo suivante">→</button></div>
+        </div>
+      </div>`;
+
+  /* ---------- La carte cadeau : montant libre, pour qui, de la part de qui ---------- */
+  if (p.cadeau) {
+    const sugg = p.montants || [];
+    $("#fiche").innerHTML = `
+    <section class="product" aria-labelledby="titre">
+      ${carrouselHtml()}
+      <div class="wrap info">
+        <div class="menu-line"><h1 id="titre">${esc(p.nom)}</h1><span class="menu-price">${C.prixAff(p)}</span></div>
+        <div>
+          <p class="accroche">${esc(p.accroche)}</p>
+          <p class="desc">${esc(p.description)}</p>
+          <ul class="details">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+        </div>
+        <form class="buy cadeau" id="cadeau" novalidate>
+          <div class="autre-champ">
+            <label for="g-montant">Montant</label>
+            ${sugg.length ? `<div class="swatches">${sugg.map((m) => `<button type="button" class="swatch" data-m="${m}" aria-pressed="false">${euro(m)}</button>`).join("")}</div>` : ""}
+            <div class="montant-libre"><input id="g-montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Autre montant"><span>€</span></div>
+          </div>
+          <div class="autre-champ"><label for="g-pour">Pour <span class="opt">prénom de la personne</span></label><input id="g-pour" maxlength="40"></div>
+          <div class="autre-champ"><label for="g-de">De la part de</label><input id="g-de" maxlength="60"></div>
+          <div class="autre-champ"><label for="g-mot">Un petit mot sur la carte <span class="opt">facultatif</span></label><textarea id="g-mot" rows="2" maxlength="180"></textarea></div>
+          <div><button class="btn btn-olive" type="submit">Ajouter à ma commande</button></div>
+        </form>
+      </div>
+    </section>`;
+    C.carrousel($("[data-car]"));
+    const f = $("#cadeau"), m = $("#g-montant");
+    const marquer = () => f.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === m.value)));
+    f.addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (b) { m.value = b.dataset.m; m.classList.remove("manque"); marquer(); } });
+    f.addEventListener("input", (e) => { e.target.classList.remove("manque"); if (e.target === m) marquer(); });
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const montant = Math.round(Number(m.value));
+      if (!(montant > 0)) { m.classList.add("manque"); m.focus(); C.toast("Choisissez un montant"); return; }
+      const pour = $("#g-pour").value.trim();
+      if (!pour) { $("#g-pour").classList.add("manque"); $("#g-pour").focus(); C.toast("Indiquez pour qui est la carte"); return; }
+      C.ajouter(p.id, { montant, pour, de: $("#g-de").value.trim(), message: $("#g-mot").value.trim(), format: "PDF par e-mail" });
+      f.reset(); marquer();
+      C.toast(`Carte cadeau ajoutée · <a href="index.html#commander">Voir ma commande</a>`);
+    });
+    autres();
+    return;
+  }
 
   /* Couleur : les pièces sont faites sur commande, le client indique la teinte
      voulue (nom ou numéro du nuancier). Dans un ensemble, une couleur par pièce,
@@ -74,7 +130,7 @@
         </div>
       </div>
       <div class="wrap info">
-        <div class="menu-line"><h1 id="titre">${esc(p.nom)}</h1><span class="menu-price${p.prix == null ? " ask" : ""}">${C.prixTxt(p.prix)}</span></div>
+        <div class="menu-line"><h1 id="titre">${esc(p.nom)}</h1><span class="menu-price${p.prix == null ? " ask" : ""}">${C.prixAff(p)}</span></div>
         <div>
           <p class="accroche">${esc(p.accroche)}</p>
           <p class="desc">${esc(p.description)}</p>
