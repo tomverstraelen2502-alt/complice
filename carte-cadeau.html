@@ -57,7 +57,7 @@
     .mot { grid-column: 1 / -1; margin: 0; font-size: 4.2cqw; font-weight: 600; font-stretch: 106%; line-height: 1.22; letter-spacing: -.005em; color: var(--ink); overflow-wrap: anywhere; }
     .mot.moyen { font-size: 3.4cqw; }
     .mot.long { font-size: 2.8cqw; }
-    .mot q { quotes: "« " " »"; }
+    .mot q { quotes: "«\00a0" "\00a0»"; }
     .mot q::before, .mot q::after { color: var(--olive); font-weight: 800; }
     .mot:empty { display: none; }
     .de { grid-column: 1 / -1; font-size: 2.4cqw; font-weight: 600; color: var(--olive-dk); }
@@ -148,8 +148,8 @@
     let s = ""; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)];
     return `CO-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}-${s}`;
   };
-  // validité par défaut : un an
-  const dansUnAn = () => { const d = new Date(); d.setFullYear(d.getFullYear() + 1); return d.toISOString().slice(0, 10); };
+  // validité par défaut : deux ans (minimum légal en Belgique)
+  const dansUnAn = () => { const d = new Date(); d.setFullYear(d.getFullYear() + 2); return d.toISOString().slice(0, 10); };
 
   champs.forEach((c) => { if (q.get(c)) $("#" + c).value = q.get(c); });
   if (!$("#code").value) $("#code").value = nouveauCode();
